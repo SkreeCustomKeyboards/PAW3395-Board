@@ -12,7 +12,8 @@ Designed to work on the **Skree Pawpaw** and **Cosmos wireless Lemon** builds, o
 
 - **Same footprint as the Skree PMW3389**: swap sensors without changing your mount
 - **Two connector versions**: JST-SH (dual-sided cable) or flexible ribbon cable for VIK
-- **Onboard 1.8V regulator**: run it from your controller's 3.3V
+- **Onboard regulator**: run it from your controller's 3.3V (TLV70019 makes the sensor's core supply)
+- **Motion pin broken out**: for interrupt-driven drivers like badjeff's ZMK driver
 - **Complete filtering**: onboard capacitors for stable sensor operation
 
 ## Specifications
@@ -22,7 +23,7 @@ Designed to work on the **Skree Pawpaw** and **Cosmos wireless Lemon** builds, o
 - **Tracking Speed**: Up to 650 IPS (inches per second)
 - **Acceleration**: Up to 50g
 - **Lens**: LM19-LSI or LOAE-LSI1
-- **Power Supply**: 3.3V in (onboard 1.8V LDO for the sensor)
+- **Power Supply**: 3.3V in (onboard TLV70019 LDO for the sensor core, 3.3V I/O)
 - **Interface**: SPI
 
 ## Firmware
@@ -36,21 +37,31 @@ Designed to work on the **Skree Pawpaw** and **Cosmos wireless Lemon** builds, o
 
 ## Pin Assignments
 
-### JST-SH Connector (Left side)
-1. VCC (3.3V)
-2. GND
-3. MOSI
-4. MISO
-5. SCK
-6. CS
+Seven signals: **3V3, GND, MISO, MOSI, nCS, MOT, SCK**. See `3395 Schematic.pdf` for the full circuit.
 
-### SPI Header (Right side)
-- **CS** - Chip Select
-- **GND** - Ground
-- **3v3** - 3.3V Power Supply
-- **MISO** - Master In Slave Out
-- **MOSI** - Master Out Slave In
-- **SCK** - Serial Clock
+| Signal | What it is |
+|-|-|
+| 3V3 | 3.3V power (NOT 5V) |
+| GND | Ground |
+| MISO | Master In Slave Out |
+| MOSI | Master Out Slave In |
+| nCS | Chip select (active low) |
+| MOT | Motion interrupt (active low; ZMK's `irq-gpios`) |
+| SCK | Serial clock |
+
+### JST-SH connector (JST-SH edition, 7-pin)
+
+| Pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|-|-|-|-|-|-|-|-|
+| Signal | SCK | MOT | nCS | MOSI | MISO | GND | 3V3 |
+
+### FPC ribbon connector (VIK edition, 12-pin)
+
+| Pin | 1 | 2 | 3 | 4 | 5 | 6–10 | 11 | 12 |
+|-|-|-|-|-|-|-|-|-|
+| Signal | SCK | MISO | nCS | MOT | MOSI | not connected | GND | 3V3 |
+
+> v1.0 has no solderable header pads; connect through the JST-SH or FPC connector. A revision with pads is planned.
 
 ## Assembly Instructions
 
@@ -73,25 +84,30 @@ Designed to work on the **Skree Pawpaw** and **Cosmos wireless Lemon** builds, o
    - Keep the lens clean and free of fingerprints
 
 3. **Connect to Controller**
-   - Use either the JST-SH connector or the SPI header pins
+   - Use the JST-SH cable or the VIK ribbon cable
    - Use 3.3V power (NOT 5V)
    - Connect SPI lines according to your microcontroller pinout
 
 ## Electrical Specifications
 
-- **Supply Voltage**: 3.3V input (regulated to 1.8V on the board)
+- **Supply Voltage**: 3.3V input (the sensor core supply is regulated on the board)
 - **Logic Levels**: 3.3V
 
 ## Design Files
 
 | File | What it is |
 |-|-|
-| `3395 JST-SH Easyeda-STD.json` | EasyEDA (Standard) project, JST-SH version |
-| `3395 VIK Easyeda-STD.json` | EasyEDA (Standard) project, VIK version |
-| `3395 skree vik.step` | 3D model (STEP) |
-| `3395-JST-SH.png`, `3395-VIK.png` | Board renders |
+| `3395 Schematic Easyeda-STD.json` | EasyEDA (Standard) schematic |
+| `3395 Schematic.pdf` | Schematic as a PDF |
+| `3395 JST-SH Easyeda-STD.json` | EasyEDA (Standard) PCB, JST-SH edition |
+| `3395 VIK Easyeda-STD.json` | EasyEDA (Standard) PCB, VIK edition |
+| `3395 JST-SH.step`, `3395 VIK.step` | 3D models of the boards (no lens, see below) |
+| `3389 skree vik (lens stand-in).step` | Skree PMW3389 board with its lens, for modelling mounts |
+| `3395-JST-SH.png` | Board render |
 | `PAW3395_Assembly_Guide.docx` | Printable assembly guide |
 | `PAW3395_Quick_Start_Card.docx` | Quick start card |
+
+**About the 3D models:** the PAW3395 STEP files don't include the lens yet. The mounting points are the same as the Skree PMW3389 board, so the included 3389 model (with lens) is a good stand-in when designing a mount until the PAW3395 lens model is sorted out.
 
 ## Manufacturing
 
@@ -169,4 +185,5 @@ Contributions are welcome! Please feel free to submit:
 
 ### v1.0 (Current)
 - Initial release
-- JST-SH and VIK versions
+- JST-SH and VIK editions
+- 7 signals including the motion pin; no header pads yet (planned for the next revision)
